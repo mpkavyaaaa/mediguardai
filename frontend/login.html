@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>MedGuardian – Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="auth-body">
+  <div class="bg-orbit"></div>
+  <div class="bg-orbit orbit-2"></div>
+
+  <div class="auth-shell">
+    <div class="auth-card glass">
+      <div class="auth-header">
+        <div class="pill-logo large">
+          <span class="pill-half pill-left"></span>
+          <span class="pill-half pill-right"></span>
+        </div>
+        <div>
+          <h1>MedGuardian</h1>
+          <p class="auth-tagline">
+            Set up once. From then on, MedGuardian watches every pill for you.
+          </p>
+        </div>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <div class="auth-section">
+          <h2>Patient profile</h2>
+          <p class="auth-section-sub">
+            We’ll use this name when speaking reminders and alerts.
+          </p>
+
+          <label class="field-group">
+            <span class="field-label">Patient name</span>
+            <input type="text" id="patient-name" placeholder="E.g. Grandma Kavya" />
+          </label>
+
+          <label class="field-group">
+            <span class="field-label">Simple PIN (for local login)</span>
+            <input
+              type="password"
+              id="pin"
+              inputmode="numeric"
+              maxlength="6"
+              placeholder="4–6 digits"
+            />
+          </label>
+        </div>
+
+        <div class="auth-section">
+          <h2>Family alert contact</h2>
+          <p class="auth-section-sub">
+            When a wrong medicine is detected, we’ll show an alert and offer to email these contacts.
+          </p>
+
+          <label class="field-group">
+            <span class="field-label">Family contact name</span>
+            <input type="text" id="family-name" placeholder="E.g. Rishaban (son)" />
+          </label>
+
+          <label class="field-group">
+            <span class="field-label">Family email</span>
+            <input type="email" id="family-email" placeholder="E.g. family@example.com" />
+          </label>
+
+          <label class="field-group">
+            <span class="field-label">Family phone (optional)</span>
+            <input type="tel" id="family-phone" placeholder="For display in alert banner" />
+          </label>
+        </div>
+
+        <div class="auth-footer">
+          <button type="submit" class="primary-button full-width">
+            Enter MedGuardian
+          </button>
+          <p class="auth-footnote">
+            All data stays on this device. No cloud, no tracking – perfect for elders at home.
+          </p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+</body>
+</html>

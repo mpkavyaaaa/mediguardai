@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>MedGuardian – Smart Medication Assistant</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orbit"></div>
+  <div class="bg-orbit orbit-2"></div>
+
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="app-header glass">
+      <div class="brand">
+        <div class="pill-logo">
+          <span class="pill-half pill-left"></span>
+          <span class="pill-half pill-right"></span>
+        </div>
+        <div>
+          <h1>MedGuardian<span class="dot">·v4</span></h1>
+          <p class="tagline">AI-assisted pill verification for our elders.</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="toggle-theme" class="ghost-button">
+          <span class="icon-moon"></span><span>Toggle theme</span>
+        </button>
+        <div class="status-chip-inline">
+          <span class="status-dot"></span>
+          <span class="status-label">
+            Server: <span id="server-status">Checking…</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN GRID -->
+    <main class="app-main">
+      <!-- LEFT SIDE: schedule + verify -->
+      <section class="left-panel">
+        <!-- Today schedule -->
+        <div class="card glass">
+          <div class="card-header">
+            <div>
+              <h2>Today&apos;s schedule</h2>
+              <p class="card-subtitle">
+                Tap a medicine and verify it with camera before taking.
+              </p>
+            </div>
+            <div class="time-chip">
+              <span class="label">Local time</span>
+              <span id="current-time" class="value"></span>
+            </div>
+          </div>
+          <ul id="med-list" class="med-list empty">
+            <li class="empty-state">
+              No medicines added yet. Add one from the panel on the right.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Live camera check -->
+        <div class="card glass camera-card">
+          <div class="card-header">
+            <div>
+              <h2>Verify before you take</h2>
+              <p class="card-subtitle">
+                1. Choose which medicine you&apos;re taking.<br />
+                2. Show it to the camera. 3. Let the AI double-check.
+              </p>
+            </div>
+          </div>
+
+          <div class="camera-layout">
+            <!-- camera -->
+            <div class="video-wrapper">
+              <video id="camera-stream" autoplay playsinline></video>
+              <canvas id="capture-canvas" hidden></canvas>
+              <button id="start-camera" class="primary-button full-width">
+                Enable camera
+              </button>
+              <div class="camera-overlay-label">Live AI check</div>
+            </div>
+
+            <!-- which medicine -->
+            <div class="camera-controls">
+              <label class="field-group">
+                <span class="field-label">Which medicine are you about to take?</span>
+                <select id="verify-med-select" class="select-field">
+                  <option value="">No medicines yet</option>
+                </select>
+              </label>
+
+              <button id="capture-and-verify" class="primary-button full-width" disabled>
+                Capture &amp; Verify
+              </button>
+
+              <div id="verify-result" class="verify-result empty">
+                Select a medicine and capture an image to see the result.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT SIDE: add + history -->
+      <section class="right-panel">
+        <!-- Add medicine -->
+        <div class="card glass">
+          <div class="card-header">
+            <div>
+              <h2>Add a new medicine</h2>
+              <p class="card-subtitle">
+                Give it a name, schedule time and a clear reference photo. The AI uses this image as ground truth.
+              </p>
+            </div>
+            <span class="pill-tag neon">Setup</span>
+          </div>
+
+          <form id="add-med-form" class="form-grid">
+            <label class="field-group">
+              <span class="field-label">Medicine name</span>
+              <input type="text" name="name" id="med-name" required placeholder="E.g. BP tablet" />
+            </label>
+
+            <label class="field-group">
+              <span class="field-label">Time (HH:MM)</span>
+              <input type="time" name="time" id="med-time" required />
+            </label>
+
+            <label class="field-group full-width">
+              <span class="field-label">Spoken instructions</span>
+              <textarea
+                name="instructions"
+                id="med-instructions"
+                rows="3"
+                placeholder="E.g. Take after breakfast with a glass of water."
+              ></textarea>
+            </label>
+
+            <label class="field-group full-width">
+              <span class="field-label">Reference photo</span>
+              <input type="file" name="image" id="med-image" accept="image/*" required />
+              <span class="hint">
+                Use a close, sharp photo of the pill or strip. This is what the AI will compare against.
+              </span>
+            </label>
+
+            <div class="form-actions full-width">
+              <button type="submit" class="primary-button">Save medicine</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Verification history -->
+        <div class="card glass history-card">
+          <div class="card-header">
+            <div>
+              <h2>Verification history</h2>
+              <p class="card-subtitle">
+                Who took what, and whether it was the correct medicine.
+              </p>
+            </div>
+            <span class="pill-tag subtle">Last 100 checks</span>
+          </div>
+
+          <div id="history-list" class="history-list empty">
+            <div class="empty-state">
+              No verifications yet. Verify at least once to populate this feed.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Reminder toast -->
+    <div id="reminder-toast" class="toast hidden">
+      <div class="toast-content">
+        <div>
+          <h3 id="toast-title"></h3>
+          <p id="toast-body"></p>
+        </div>
+        <button id="toast-close" class="ghost-button small">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- Family alert modal -->
+    <div id="family-alert-modal" class="alert-modal hidden">
+      <div class="alert-backdrop"></div>
+      <div class="alert-card glass">
+        <div class="alert-header">
+          <div class="alert-icon">!</div>
+          <div>
+            <h3>Family safety alert</h3>
+            <p class="alert-subtitle">
+              This does not look like the selected medicine. Please double-check before the patient takes it.
+            </p>
+          </div>
+        </div>
+
+        <div class="alert-body">
+          <div class="alert-row">
+            <span class="label">Patient</span>
+            <span class="value" id="alert-patient"></span>
+          </div>
+          <div class="alert-row">
+            <span class="label">Medicine</span>
+            <span class="value" id="alert-medicine"></span>
+          </div>
+          <div class="alert-row">
+            <span class="label">Match score</span>
+            <span class="value" id="alert-score"></span>
+          </div>
+          <div class="alert-row">
+            <span class="label">Family contact</span>
+            <span class="value" id="alert-family"></span>
+          </div>
+        </div>
+
+        <div class="alert-actions">
+          <a id="alert-email-link" class="primary-button" target="_blank">
+            Email family now
+          </a>
+          <button id="alert-dismiss" class="ghost-button">Dismiss</button>
+        </div>
+        <p class="alert-footnote">
+          In a production system this would send an email / SMS automatically. For this demo, we open an
+          email with all details pre-filled.
+        </p>
+      </div>
+    </div>
+
+    <audio id="reminder-sound">
+      <source
+        src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA="
+        type="audio/wav"
+      />
+    </audio>
+
+    <footer class="app-footer">
+      <span>&copy; <span id="year"></span> MedGuardian • Built to keep our elders safe.</span>
+      <span class="footer-note">Local-only · No cloud · CLIP-powered verification.</span>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
